@@ -141,6 +141,23 @@ class Split:
     y: np.ndarray       # [N]
 
 
+def split_indices(y: np.ndarray, split_seed: int = 0) -> tuple:
+    """Training, validation e test (70/15/15), stratificati.
+
+    Il test e' sempre lo stesso: `split_seed` rimescola solo training e
+    validation, cosi' le scelte non vedono mai i pazienti del test.
+    """
+    idx = np.arange(len(y))
+    train, rest = train_test_split(idx, test_size=0.30, stratify=y, random_state=0)
+    val, test = train_test_split(rest, test_size=0.50, stratify=y[rest], random_state=0)
+    if split_seed != 0:
+        pool = np.sort(np.concatenate([train, val]))
+        train, val = train_test_split(
+            pool, test_size=len(val), stratify=y[pool], random_state=split_seed
+        )
+    return train, val, test
+
+
 def load_splits(
     window: int = 12,
     split_seed: int = 0,
@@ -156,9 +173,7 @@ def load_splits(
     grid = build_grid(window)
     x, static, y = grid["x"].copy(), grid["static"].copy(), grid["y"]
 
-    idx = np.arange(len(y))
-    train, rest = train_test_split(idx, test_size=0.30, stratify=y, random_state=split_seed)
-    val, test = train_test_split(rest, test_size=0.50, stratify=y[rest], random_state=split_seed)
+    train, val, test = split_indices(y, split_seed)
 
     log_idx = [FEATURES.index(name) for name in LOG_FEATURES]
     x[..., log_idx] = np.log1p(x[..., log_idx])

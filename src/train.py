@@ -120,19 +120,19 @@ def run(cfg: Config, splits=None, verbose=True) -> dict:
             order = torch.multinomial(sample_weight, len(y), replacement=True)
         else:
             order = torch.randperm(len(y), device=device)
-        total = 0.0
+        total = torch.zeros((), device=device)
         for idx in order.split(cfg.batch_size):
             loss = loss_fn(model(augment(x[idx], cfg), static[idx]), y[idx], cfg, pos_weight)
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-            total += loss.item() * len(idx)
+            total += loss.detach() * len(idx)
 
         p_val = predict(model, *data["val"])
         metrics = evaluate(y_val, p_val, 0.5)
         history.append({
-            "epoch": epoch, "train_loss": total / len(y),
+            "epoch": epoch, "train_loss": total.item() / len(y),
             "val_auroc": metrics["auroc"], "val_auprc": metrics["auprc"],
         })
         if metrics["auprc"] > best:

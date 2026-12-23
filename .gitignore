@@ -14,3 +14,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Dettaglio dei singoli addestramenti
+results/runs/
