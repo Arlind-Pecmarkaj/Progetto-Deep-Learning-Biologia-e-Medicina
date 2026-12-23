@@ -34,3 +34,14 @@ In alternativa, copiare `data.parquet` e `target.parquet` in `data/raw/`.
 
 Aprire `notebooks/colab.ipynb` in Colab, selezionare un runtime con GPU ed
 eseguire le celle in ordine.
+
+## Esperimenti
+
+Preparazione dei dati: una modifica alla volta, 5 divisioni training/validation,
+test sempre escluso.
+
+```bash
+python -m src.experiments --stage data --model gru
+python -m src.experiments --stage data --model transformer
+python -m src.experiments --stage data --summary
+```
